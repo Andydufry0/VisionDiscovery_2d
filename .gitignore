@@ -1,0 +1,69 @@
+# ---------------------------------------------------------------
+# .NET / Visual Studio
+# ---------------------------------------------------------------
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pdb
+*.cache
+*.vspscc
+*.vssscc
+_ReSharper*/
+*.DotSettings.user
+
+# ---------------------------------------------------------------
+# 构建 / 运行产物
+# ---------------------------------------------------------------
+*.exe
+*.dll
+*.lib
+*.exp
+*.ilk
+*.tlog
+*.obj
+*.lastbuildstate
+Debug/
+Release/
+x64/
+x86/
+# C++/CMake 构建产物（EdgeMatchCpp 的 out-of-source 构建目录）
+EdgeMatchCpp/build/
+**/CMakeFiles/
+**/CMakeCache.txt
+测试输出/
+TestResults/
+
+# 第三方 SDK 的托管接口库要跟着仓库走（MVS 的 .Net 封装，clone 后不装 SDK 也能编译）
+!lib/*.dll
+!lib/*.xml
+
+# ---------------------------------------------------------------
+# 运行期数据 / 日志 / 临时文件
+# ---------------------------------------------------------------
+*.log
+*.txt.tmp
+*.tmp
+*.bak
+*.orig
+*.rej
+log/
+logs/
+Temp/
+temp/
+*.paddleocr_*
+*.onnx
+*.engine
+
+# ---------------------------------------------------------------
+# 系统 / 编辑器
+# ---------------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*~

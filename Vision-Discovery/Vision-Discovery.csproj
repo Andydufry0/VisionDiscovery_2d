@@ -1,0 +1,95 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Vision_Discovery</RootNamespace>
+    <AssemblyName>Vision-Discovery</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Platforms>AnyCPU;x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0618;CS1591;SYSLIB0011;CA1416;CA2200;CS0162;CS0219;CS0414</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="**\*.cs" Exclude="bin\**\*.cs;obj\**\*.cs;Nodes_3d\**\*.cs;Nodes_2d\YOLO\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- CameraSettingForm 的界面部分由 VS 窗体设计器维护（可拖拽编辑） -->
+    <Compile Update="Camera\CameraSettingForm.Designer.cs">
+      <DependentUpon>CameraSettingForm.cs</DependentUpon>
+    </Compile>
+    <!-- TemplateEditorForm：基于 ShapeView 图形交互的模板编辑器（Create/Clear/Enter + 当前图片/打开图片/创建模板） -->
+    <Compile Update="Edge-Match\TemplateEditorForm.Designer.cs">
+      <DependentUpon>TemplateEditorForm.cs</DependentUpon>
+    </Compile>
+    <!-- TrajectoryEditorForm：轨迹检测中线编辑器（当前图片/打开图片/计算中线） -->
+    <Compile Update="FindFit\TrajectoryEditorForm.Designer.cs">
+      <DependentUpon>TrajectoryEditorForm.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="BaseControl\UserControl_NodeMenu.resx">
+      <DependentUpon>UserControl_NodeMenu.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Camera\CameraSettingForm.resx">
+      <DependentUpon>CameraSettingForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Edge-Match\TemplateEditorForm.resx" />
+    <EmbeddedResource Include="Form1.resx">
+      <DependentUpon>Form1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenCvSharp4" Version="4.10.0.20241108" />
+    <PackageReference Include="OpenCvSharp4.Extensions" Version="4.10.0.20241108" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.10.0.20241108" />
+    <PackageReference Include="PaddleOCRSharp" Version="6.2.0" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <PackageReference Include="ZXing.Net.Bindings.Windows.Compatibility" Version="0.16.16" />
+    <PackageReference Include="System.Drawing.Common" Version="10.0.11" />
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 海康 MVS SDK 的 .Net 接口库（随 MVS 安装包附带，已复制到解决方案 lib 目录，不依赖 MVS 安装路径）。
+         原生 MvCameraControl.dll 由 MVS 客户端安装到系统（见 Camera/HikCameraEnvironment 中的运行时路径兜底）。 -->
+    <Reference Include="MvCameraControl.Net">
+      <HintPath>..\lib\MvCameraControl.Net.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ST.Library.UI\ST.Library.UI.csproj" />
+    <ProjectReference Include="..\ShapeView\ShapeView.csproj" />
+    <!-- CommTool 通讯库，随仓库一同提供 -->
+    <ProjectReference Include="..\CommTool\CommTool.csproj" />
+  </ItemGroup>
+
+  <!-- PaddleOCRSharp 原生运行时 (Paddle.Runtime.win_x64) 的 .targets 使用旧的 None+CopyToOutputDirectory，
+       SDK 风格项目不会自动复制，这里显式复制 win_x64 下的全部原生 dll 到输出目录 -->
+  <Target Name="CopyPaddleNative" AfterTargets="Build">
+    <ItemGroup>
+      <PaddleNative Include="$(NuGetPackageRoot)paddle.runtime.win_x64\3.3.0.1\build\win_x64\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PaddleNative)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" ContinueOnError="true" />
+    <Message Importance="high" Text="已复制 @(PaddleNative-&gt;Count()) 个 PaddleOCR 原生文件到 $(OutDir)" />
+  </Target>
+</Project>

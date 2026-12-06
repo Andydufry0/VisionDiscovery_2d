@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CommTool</RootNamespace>
+    <AssemblyName>CommTool</AssemblyName>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <!-- 库模式下 WinForms SDK 会报 WFAC001，只在独立 exe 壳模式启用 -->
+    <ApplicationHighDpiMode Condition="'$(OutputType)' == 'WinExe'">PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>通讯设置</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 独立 WinExe 壳的备用文件，按 app-shell\README.txt 手动复制到根目录才编译；
+         库模式下 SDK 默认递归包含所有 .cs，会把 Program.cs / AppForm 编进来导致报错 -->
+    <Compile Remove="app-shell/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Modbus TCP/RTU 客户端+服务器, Apache-2.0 -->
+    <PackageReference Include="FluentModbus" Version="5.3.2" />
+    <!-- 三菱/欧姆龙/Modbus TCP 客户端, LGPL-3.0 免费版(7.0.1 无授权限制) -->
+    <PackageReference Include="HslCommunication" Version="7.0.1" />
+    <!-- MQTT, MIT -->
+    <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
+    <!-- 西门子 S7, MIT -->
+    <PackageReference Include="Sharp7" Version="1.1.84" />
+  </ItemGroup>
+
+</Project>
